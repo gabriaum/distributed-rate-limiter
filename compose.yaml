@@ -1,0 +1,26 @@
+services:
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    environment:
+      - REDIS_PASSWORD=your_secure_password
+      - REDIS_MAXMEMORY=256mb
+      - REDIS_MAXMEMORY_POLICY=allkeys-lru
+  api:
+    build: .
+    container_name: distributed_rate_limiter_api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    environment:
+      - QUARKUS_REDIS_HOSTS=redis://redis:6379
+
+volumes:
+  redis_data:
